@@ -8,6 +8,8 @@ RewriteRule ^([_0-9a-zA-Z-]+/)?wp-admin$ $1wp-admin/ [R=301,L]
 RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [L]
-RewriteRule ^([_0-9a-zA-Z-]+/)?(wp-(content|admin|includes).*) $2 [L]
-RewriteRule ^([_0-9a-zA-Z-]+/)?(.*\.php)$ $2 [L]
+# END, not L: with L, a missing file whose parent directory is also missing rewrites to itself on
+# every pass until the 10-redirect limit returns a 500 (AH00124).
+RewriteRule ^([_0-9a-zA-Z-]+/)?(wp-(content|admin|includes).*) $2 [END]
+RewriteRule ^([_0-9a-zA-Z-]+/)?(.*\.php)$ $2 [END]
 RewriteRule . index.php [L]
