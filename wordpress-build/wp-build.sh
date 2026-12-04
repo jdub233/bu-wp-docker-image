@@ -241,8 +241,16 @@ processIniFile() {
       fi
     done
   else
-    # No REPOS specified, process all repos from the manifest file
-    for repo in $(grep  -Po '(?<=\[)[^\]]+(?=\])' $inifile) ; do
+    # No REPOS specified, so build every repo the manifest lists.
+    # A repo is a line that holds only a section header, such as "[CMB2]".
+    # Brackets anywhere else are ignored. wp-deploy copies the deploy message into a
+    # "; MSG =" comment line, and a message can mention a shortcode like [bu-include].
+    #
+    #   ^\s*\[\s*       the line starts with "[" (spaces allowed)
+    #   \K[^\]]+?       the repo name, which is all grep prints
+    #   (?=\s*\]\s*$)   then "]" and nothing else on the line
+    local section_header='^\s*\[\s*\K[^\]]+?(?=\s*\]\s*$)'
+    for repo in $(grep -Po "$section_header" $inifile) ; do
       if ! processRepo $repo; then
         echo ""
         echo "BUILD FAILED: Error processing repository $repo"
