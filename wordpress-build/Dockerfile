@@ -122,6 +122,10 @@ COPY --chmod=644 wordpress-baseline/uploads.ini /usr/local/etc/php/conf.d/
 # Add S3 proxy configuration
 COPY --chmod=644 wordpress-baseline/s3proxy.conf /etc/apache2/sites-available/
 
+# Add the upgrade-insecure-requests header that on-prem sends
+COPY --chmod=644 wordpress-baseline/upgrade-insecure-requests.conf /etc/apache2/conf-available/
+RUN a2enconf upgrade-insecure-requests
+
 # Inject baseline entrypoint before the official WordPress entrypoint's final exec
 # sed -i: edit in-place | '/pattern/': find line matching pattern | 'i\text': insert text before match
 # Single quotes prevent shell expansion of "$@" - we want sed to match the literal exec "$@" line
